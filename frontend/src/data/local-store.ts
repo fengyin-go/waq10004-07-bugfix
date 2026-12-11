@@ -8,26 +8,41 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
 }
 
-function readStorage(): Record<string, EntryRow[]> {
-  const fallback = clone(SEED_ROWS)
+/** 直接读磁盘上的原始对象（不经过内存缓存），供跨标签写合并使用。 */
+function readRaw(): Record<string, EntryRow[]> | null {
   if (typeof window === 'undefined' || !window.localStorage) {
-    return fallback
+    return null
   }
   const raw = window.localStorage.getItem(STORAGE_KEY)
-  if (!raw) {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback))
-    return fallback
-  }
+  if (!raw) return null
   try {
-    const parsed = JSON.parse(raw) as Record<string, EntryRow[]>
-    return { ...fallback, ...parsed }
+    return JSON.parse(raw) as Record<string, EntryRow[]>
   } catch {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback))
-    return fallback
+    return null
   }
 }
 
+function readStorage(): Record<string, EntryRow[]> {
+  const fallback = clone(SEED_ROWS)
+  const parsed = readRaw()
+  if (!parsed) {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback))
+    }
+    return fallback
+  }
+  // 已落盘的模块键优先；缺失的新模块仍用 seed 补齐。
+  return { ...fallback, ...parsed }
+}
+
 let cache: Record<string, EntryRow[]> | null = null
+
+// 其它标签页写入后丢弃本页缓存，下一次读取回到最新落盘状态。
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY) cache = null
+  })
+}
 
 export function allRows(): Record<string, EntryRow[]> {
   if (cache === null) {
@@ -41,7 +56,9 @@ export function listRows(key: string): EntryRow[] {
 }
 
 export function saveRows(key: string, rows: EntryRow[]): void {
-  const next = { ...allRows(), [key]: rows }
+  // 跨标签安全写：以磁盘最新对象为底合并当前模块，避免本页陈旧缓存覆盖另一标签的撤回 / 确认。
+  const persisted = readRaw() ?? {}
+  const next = { ...allRows(), ...persisted, [key]: rows }
   cache = next
   if (typeof window !== 'undefined' && window.localStorage) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))

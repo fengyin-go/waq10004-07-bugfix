@@ -15,6 +15,28 @@
       </div>
     </header>
 
+    <div v-if="errorMessage" class="alert-error" role="alert" data-testid="action-error">
+      {{ errorMessage }}
+    </div>
+
+    <div v-if="moduleKey === 'quadrat'" class="review-entry-banner" data-testid="review-entry-banner">
+      <div class="review-entry-text">
+        <strong>样方发放单 · 复查交付入口</strong>
+        <span>确认记录按「登记号对应的真实样地」核资格：ECO-P-17 已撤回时 ECO-P-17-Q1 不得确认，同名南坡地块 ECO-P-18 不能替代。复查组可凭发放单签收、按原申请编号实领北坡补验、回交证明并对账南坡出队。</span>
+      </div>
+      <div class="page-actions review-entry-actions">
+        <a class="btn primary" data-testid="open-light-quadrat" href="/quadrat.html">植被样方轻量确认台</a>
+        <button class="btn" type="button" data-testid="vue-claim-dispatch" @click="claimDispatchOrder">
+          签收/领取原发放单
+        </button>
+        <a class="btn" data-testid="open-review-entry" href="/review.html">样方发放复查入口</a>
+        <a class="btn" data-testid="open-outteam-entry" href="/outteam.html">南坡出队登记</a>
+      </div>
+    </div>
+    <p v-if="dispatchNotice" class="dispatch-notice" :class="dispatchOk ? 'ok' : 'bad'" data-testid="vue-dispatch-notice">
+      {{ dispatchNotice }}
+    </p>
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -48,7 +70,18 @@
       <tbody>
         <tr v-for="row in rows" :key="String(row.id)" :data-testid="`row-${row.id}`" :data-status="String(row.status)">
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
-          <td>{{ row.status }}</td>
+          <td>
+            <div>{{ row.status }}</div>
+            <div
+              v-if="qualificationMap[String(row.id)]"
+              class="qual-badge"
+              :class="qualificationMap[String(row.id)].eligible ? 'qual-ok' : qualificationMap[String(row.id)].match === 'none' ? 'qual-unknown' : 'qual-bad'"
+              :data-testid="`qual-${row.id}`"
+              :title="qualificationMap[String(row.id)].message"
+            >
+              {{ qualificationMap[String(row.id)].eligible ? '样地资格合格' : qualificationMap[String(row.id)].match === 'none' ? '未匹配登记样地' : '资格失效·关联样地已撤回/未确认' }}
+            </div>
+          </td>
           <td class="row-actions">
             <button
               v-for="action in meta.actions"
@@ -94,7 +127,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import {
   createEntry,
@@ -103,11 +136,13 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
+import { qualificationOf, type Qualification } from '@/eco/qualification'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
 const rows = ref<EntryRow[]>([])
+const plotRows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
 const filters = ref<Record<string, string>>({})
@@ -129,6 +164,39 @@ const statusSummary = computed(() =>
     count: rows.value.filter((row) => String(row.status) === status).length,
   })),
 )
+// 植被样方：每行按登记号精确解析真实样地，给出资格徽标（同名旁地不替代）。
+const qualificationMap = computed<Record<string, Qualification>>(() => {
+  if (props.moduleKey !== 'quadrat') return {}
+  const map: Record<string, Qualification> = {}
+  for (const row of rows.value) {
+    map[String(row.id)] = qualificationOf(row as Record<string, unknown>, plotRows.value as Record<string, unknown>[])
+  }
+  return map
+})
+// Vue 样方页也提供「签收 / 领取原发放单」的并发入口；工作流引擎按需动态加载。
+const dispatchNotice = ref('')
+const dispatchOk = ref(true)
+const claimingDispatch = ref(false)
+
+async function claimDispatchOrder() {
+  if (claimingDispatch.value) return
+  claimingDispatch.value = true
+  dispatchNotice.value = ''
+  try {
+    const [{ signOrder }, { ECO }] = await Promise.all([
+      import('@/eco/engine'),
+      import('@/eco/seed-eco'),
+    ])
+    const result = signOrder(ECO.applicationNo)
+    dispatchOk.value = result.ok
+    dispatchNotice.value = result.message
+  } catch (error) {
+    dispatchOk.value = false
+    dispatchNotice.value = error instanceof Error ? error.message : '领取原发放单失败'
+  } finally {
+    claimingDispatch.value = false
+  }
+}
 
 function resetFilters() {
   filters.value = {}
@@ -185,10 +253,23 @@ async function reload() {
     if (current !== requestNumber) return
     rows.value = payload.items
     total.value = payload.total
+    if (props.moduleKey === 'quadrat') {
+      plotRows.value = listEntries('plot').items
+    }
   } catch (error) {
     if (current === requestNumber) errorMessage.value = error instanceof Error ? error.message : '业务列表读取失败'
   }
 }
 
-onMounted(reload)
+function onStorageChange(event: StorageEvent) {
+  if (event.key === 'eco-monitor:entries') void reload()
+}
+
+onMounted(() => {
+  void reload()
+  window.addEventListener('storage', onStorageChange)
+})
+onUnmounted(() => {
+  window.removeEventListener('storage', onStorageChange)
+})
 </script>

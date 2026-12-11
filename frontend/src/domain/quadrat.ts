@@ -1,4 +1,5 @@
 import type { EntryRow } from '@/data/types'
+import { qualificationOf, type QualRow } from '@/eco/qualification'
 
 export const MODULE = 'quadrat'
 export const ENTITY = '植被样方'
@@ -15,6 +16,22 @@ export function validate(values: Record<string, string>): string[] {
 
 export function actionTarget(action: string): string | undefined {
   return ACTION_RULES[action]
+}
+
+/**
+ * 植被样方动作资格规则（在状态落盘前执行）。
+ * 「确认记录」会把样方写成已确认，必须核对登记号对应的真实样地当前状态：
+ * 样地已撤回 / 未确认一律拒绝；同名有效旁地不得替代。
+ * 返回 null 表示放行，返回字符串为拒绝原因。
+ */
+export function guardAction(
+  action: string,
+  row: EntryRow,
+  ctx: { plots: EntryRow[] },
+): string | null {
+  if (action !== '确认记录') return null
+  const result = qualificationOf(row as QualRow, ctx.plots as QualRow[])
+  return result.eligible ? null : result.message
 }
 
 export function domainSnapshot(rows: EntryRow[]) {

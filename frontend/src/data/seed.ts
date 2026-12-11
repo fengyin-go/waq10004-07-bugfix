@@ -1,6 +1,8 @@
 import type { EntryRow } from './types'
+import { ECO_PLOT_ROWS, ECO_QUADRAT_ROWS } from '../eco/seed-eco'
 
 // 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
+// ECO-P-17 验收场景的两块同名样地与三个当日样方登记由 src/eco/seed-eco.ts 统一提供。
 export const SEED_ROWS: Record<string, EntryRow[]> = {
   "plot": [
     {
@@ -41,7 +43,8 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "负责人": "监测样地样例3",
       "生效版本": "监测样地样例3",
       "附注": "监测样地样例3"
-    }
+    },
+    ...ECO_PLOT_ROWS
   ],
   "quadrat": [
     {
@@ -82,7 +85,8 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "负责人": "植被样方样例3",
       "生效版本": "植被样方样例3",
       "附注": "植被样方样例3"
-    }
+    },
+    ...ECO_QUADRAT_ROWS
   ],
   "soil": [
     {

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>植被样方 · 资格确认台</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>植被样方 · 资格确认台</h1>
+      <span class="sub">确认前核对登记号对应的真实样地 · 同名旁地不替代</span>
+      <nav>
+        <a href="/">生态监测工作台</a>
+        <a href="/quadrat.html" class="active">植被样方确认</a>
+        <a href="/review.html">样方发放复查</a>
+        <a href="/outteam.html">南坡出队登记</a>
+        <a href="/desk.html">路线图册</a>
+      </nav>
+    </header>
+    <main class="wrap" data-module="quadrat">
+      <div id="alert-slot"></div>
+      <div id="dispatch-card"></div>
+      <section class="card" data-testid="quadrat-list-card">
+        <h2>植被样方列表（当日登记）</h2>
+        <div id="toolbar"></div>
+        <div style="height:12px"></div>
+        <div id="table-wrap"></div>
+      </section>
+      <div id="create-modal" class="hidden"></div>
+      <p class="footer-note">
+        数据与工作台共用浏览器本地台账（localStorage键 eco-monitor:entries / eco-monitor:dispatch:v1）。
+        样地撤回先落地时，ECO-P-17-Q1 的确认记录会被拒绝，下载的 quadrat.csv 不会写成已确认；
+        已实领历史与回执可在「样方发放复查」入口按原申请编号核对。
+      </p>
+    </main>
+    <script type="module" src="/src/light/quadrat.ts"></script>
+  </body>
+</html>

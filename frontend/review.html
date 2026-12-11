@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>样方发放单 · 复查交付入口</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>样方发放单 · 复查交付入口</h1>
+      <span class="sub">凭发放单办实际核验：签收找回 · 北坡补验 · 南坡出队对账 · 回执与版本核对</span>
+      <nav>
+        <a href="/">生态监测工作台</a>
+        <a href="/quadrat.html">植被样方确认</a>
+        <a href="/review.html" class="active">复查交付</a>
+        <a href="/outteam.html">南坡出队登记</a>
+        <a href="/desk.html">路线图册</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="card" data-testid="lookup-card">
+        <h2>按原申请编号重开原号</h2>
+        <div class="row">
+          <div class="field" style="flex:1;min-width:260px">
+            <label for="lookup-no">原申请编号 / 发放单号（例如 ECO-APPLY-20261211-01）</label>
+            <input id="lookup-no" data-testid="order-lookup" placeholder="输入原申请编号或发放单号" style="width:100%" />
+          </div>
+          <button class="btn primary" id="lookup-btn" type="button" data-testid="open-order">打开原号</button>
+        </div>
+        <div style="margin-top:10px" id="order-list" data-testid="order-list"></div>
+      </section>
+      <div id="message-slot"></div>
+      <div id="detail-slot"></div>
+      <p class="footer-note">
+        所有动作同步写入本机台账；签收受理后即使立即关闭页面，接班员在另一标签重开原号也能找回回执。
+        两个标签页分别打开监测样地与样方列表并发操作时，写盘按最新对象合并，不丢撤回 / 领取结果。
+      </p>
+    </main>
+    <script type="module" src="/src/light/review.ts"></script>
+  </body>
+</html>

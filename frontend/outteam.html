@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>南坡出队登记 · 独立签名</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>南坡出队登记（独立台账）</h1>
+      <span class="sub">南坡领队签名后独立留痕，发放页对账后才纳入回执</span>
+      <nav>
+        <a href="/">生态监测工作台</a>
+        <a href="/quadrat.html">植被样方确认</a>
+        <a href="/review.html">样方发放复查</a>
+        <a href="/outteam.html" class="active">南坡出队登记</a>
+        <a href="/desk.html">路线图册</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div id="message-slot"></div>
+      <section class="card" data-testid="outteam-form-card">
+        <h2>南坡领队出队签名</h2>
+        <form id="out-form" data-testid="outteam-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="out-app-no">原申请编号 *</label>
+              <input id="out-app-no" data-testid="out-app-no" required />
+            </div>
+            <div class="field">
+              <label for="out-leader">南坡领队签名（具名）*</label>
+              <input id="out-leader" data-testid="out-leader" required placeholder="例如：陆南" />
+            </div>
+            <div class="field">
+              <label for="out-register-no">出队登记编号（可留空自动生成）</label>
+              <input id="out-register-no" data-testid="out-register-no" placeholder="CD-NAN-..." />
+            </div>
+            <div class="field" style="grid-column:1/-1">
+              <label for="out-note">出队说明</label>
+              <textarea id="out-note" data-testid="out-note" placeholder="南坡按原派工出队，实际核验样方 ECO-P-18-Q1…"></textarea>
+            </div>
+          </div>
+          <div class="row" style="justify-content:flex-end;margin-top:14px">
+            <a class="btn" href="/review.html">返回复查入口对账</a>
+            <button class="btn primary" type="submit" data-testid="sign-outteam">领队签名并登记出队</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <h2>独立出队登记台账</h2>
+        <div id="records-slot"></div>
+      </section>
+      <p class="footer-note">
+        本登记写入独立键 eco-monitor:outteams:v1；复查入口重新打开 / 对账时把它找回为南坡那一份发放回执，
+        已经出队的南坡在任何后续路径中都不会被再次派工。
+      </p>
+    </main>
+    <script type="module" src="/src/light/outteam.ts"></script>
+  </body>
+</html>

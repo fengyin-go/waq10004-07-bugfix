@@ -61,6 +61,28 @@ npm run build
 | 碳储量 | `carbon` | 碳储量 | 碳库类型、碳密度、估算方法 |
 | 年度汇总 | `summary` | 年度汇总 | 汇总年份、监测指标、汇总人员 |
 
+## ECO-P-17 资格错位修复与样方发放复查交付
+
+- **资格规则**：植被样方「确认记录」落盘前，由 `frontend/src/eco/qualification.ts` 按
+  「显式关联编号 → 登记编号 → 样方编号前缀（`ECO-P-17-Q1` → `ECO-P-17`）」精确解析登记号
+  对应的真实监测样地。真实样地为「已撤回 / 未确认」时拒绝确认，工作台行状态保持不变，
+  导出的 `quadrat.csv` 也不会写成「已确认」。两块同名样地（`ECO-P-17` 北坡已撤回、
+  `ECO-P-18` 南坡有效）编号独立，同名旁地永远不能替代。Vue 工作台的规则入口在
+  `src/domain/quadrat.ts` 的 `guardAction`，由 `local-service.runAction` 统一执行。
+- **轻量多页入口**（无 Vue 运行时，生产构建下 `/quadrat` 确认入口可用前脚本传输约 11–22 KB，
+  低于 40000 字节上限；`vite.config.ts` 把干净路径 `/quadrat`、`/review`、`/outteam`
+  映射到对应 HTML，`vite dev` 与 `vite preview` 均生效）：
+  - `quadrat.html`（`src/light/quadrat.ts`）：植被样方列表、资格徽标、确认守卫、CSV 导出、登记；
+  - `review.html`（`src/light/review.ts`）：样方发放单复查交付入口——签收与回执找回、
+    按原申请编号 `ECO-APPLY-20261211-01` 实领北坡补验任务（具名核验人沈砚）、
+    回交证明（载明原样方号 `ECO-P-17-Q1` 与实际核验人）、南坡独立出队对账、
+    北坡只续办 / 原整单一次整体派工 / 原批准人补证任务三条办结路径、回执与原样地版本核对；
+  - `outteam.html`（`src/light/outteam.ts`）：南坡领队陆南的独立出队登记。
+- **台账键**：通用模块仍在 `eco-monitor:entries`（`local-store.ts` 已改为跨标签读最新对象再按模块合并写，
+  避免两个标签并发时互相覆盖）；发放单工作流在 `eco-monitor:dispatch:v1`，
+  独立出队登记在 `eco-monitor:outteams:v1`。工作流引擎为框架无关的 `src/eco/engine.ts`，
+  单测见 `frontend/tests/eco-dispatch.test.ts`。
+
 ## 约定
 
 - 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走

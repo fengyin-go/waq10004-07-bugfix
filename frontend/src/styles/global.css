@@ -253,3 +253,62 @@ h2 {
 }
 .status-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .legend-item { background: #eef2f7; border-radius: 999px; padding: 2px 10px; }
+
+/* 资格提示与复查交付入口 */
+.alert-error {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border: 1px solid #f0b4ab;
+  background: #fdecea;
+  color: #b42318;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.review-entry-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 12px 0 16px;
+  padding: 14px 16px;
+  border: 1px solid #bcd6c6;
+  background: linear-gradient(180deg, #f1f7f2, #e9f2ec);
+  border-radius: 12px;
+}
+.review-entry-text { display: flex; flex-direction: column; gap: 4px; min-width: 280px; flex: 1; }
+.review-entry-text strong { color: #173c32; font-size: 15px; }
+.review-entry-text span { color: #50665e; font-size: 12.5px; line-height: 1.7; }
+.review-entry-actions { margin: 0; flex-shrink: 0; }
+.qual-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.qual-badge.qual-ok { background: #e3f2e8; color: #1c6b3c; border: 1px solid #b7dcc4; }
+.qual-badge.qual-bad { background: #fdecea; color: #b42318; border: 1px solid #f0b4ab; }
+.qual-badge.qual-unknown { background: #eef2f0; color: #50665e; border: 1px solid var(--border); }
+.nav-item-light { margin-top: 2px; }
+.nav-tag {
+  margin-left: auto;
+  font-size: 10px;
+  background: #dce9cc;
+  color: #163e32;
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.dispatch-notice {
+  margin: -6px 0 14px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.dispatch-notice.ok { background: #e3f2e8; border: 1px solid #b7dcc4; color: #1c6b3c; }
+.dispatch-notice.bad { background: #fdecea; border: 1px solid #f0b4ab; color: #b42318; }
